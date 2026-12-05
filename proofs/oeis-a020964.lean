@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a020964
-import Mathlib
+
+-- Shorter proof of OEIS A020964. The recurrence and coefficient argument are
+-- adapted from the proof already on upstream main.
 
 /-!
 Terms with exponent at most -2 vanish, so a(0) = 1 and a(n+1) = a(n) + floor(3(1+√2)^n).
@@ -74,11 +76,11 @@ theorem a_zero : a 0 = 1 := by
   constructor <;> push_cast <;> linarith
 
 theorem rec (m : ℕ) : a (m + 7) = 3 * a (m + 6) - 4 * a (m + 4) + a (m + 3) + a (m + 2) := by
-  have h3 : a (m + 3) = a (m + 2) + ⌊3 * (1 + √2) ^ (m + 2)⌋ := a_succ _
-  have h4 : a (m + 4) = a (m + 3) + ⌊3 * (1 + √2) ^ (m + 3)⌋ := a_succ _
-  have h5 : a (m + 5) = a (m + 4) + ⌊3 * (1 + √2) ^ (m + 4)⌋ := a_succ _
-  have h6 : a (m + 6) = a (m + 5) + ⌊3 * (1 + √2) ^ (m + 5)⌋ := a_succ _
-  have h7 : a (m + 7) = a (m + 6) + ⌊3 * (1 + √2) ^ (m + 6)⌋ := a_succ _
+  have h3 := a_succ (m + 2)
+  have h4 := a_succ (m + 3)
+  have h5 := a_succ (m + 4)
+  have h6 := a_succ (m + 5)
+  have h7 := a_succ (m + 6)
   have key : (⌊3 * (1 + √2) ^ (m + 6)⌋ - 2 * ⌊3 * (1 + √2) ^ (m + 5)⌋
       - 2 * ⌊3 * (1 + √2) ^ (m + 4)⌋ + 2 * ⌊3 * (1 + √2) ^ (m + 3)⌋
       + ⌊3 * (1 + √2) ^ (m + 2)⌋ : ℝ) = 0 := by
@@ -97,12 +99,12 @@ theorem vals : a 1 = 4 ∧ a 2 = 11 ∧ a 3 = 28 ∧ a 4 = 70 ∧ a 5 = 171 ∧ 
   have e : ∀ k (q r : ℤ), 2 ≤ k → Q k = q → (3 * q - (1 + (-1) ^ k) / 2 : ℝ) = r →
       ⌊3 * (1 + √2) ^ k⌋ = r := fun k q r hk hq hr => by
     subst hq; exact Int.cast_inj.1 ((fl k hk).trans hr)
-  have a1 : a 1 = a 0 + ⌊3 * (1 + √2) ^ 0⌋ := a_succ 0
-  have a2 : a 2 = a 1 + ⌊3 * (1 + √2) ^ 1⌋ := a_succ 1
-  have a3 : a 3 = a 2 + ⌊3 * (1 + √2) ^ 2⌋ := a_succ 2
-  have a4 : a 4 = a 3 + ⌊3 * (1 + √2) ^ 3⌋ := a_succ 3
-  have a5 : a 5 = a 4 + ⌊3 * (1 + √2) ^ 4⌋ := a_succ 4
-  have a6 : a 6 = a 5 + ⌊3 * (1 + √2) ^ 5⌋ := a_succ 5
+  have a1 := a_succ 0
+  have a2 := a_succ 1
+  have a3 := a_succ 2
+  have a4 := a_succ 3
+  have a5 := a_succ 4
+  have a6 := a_succ 5
   have e1 : ⌊3 * (1 + √2) ^ 1⌋ = 7 := by
     rw [Int.floor_eq_iff]; constructor <;> push_cast <;> linarith
   rw [e 2 6 17 (by norm_num) rfl (by norm_num)] at a3
@@ -110,6 +112,7 @@ theorem vals : a 1 = 4 ∧ a 2 = 11 ∧ a 3 = 28 ∧ a 4 = 70 ∧ a 5 = 171 ∧ 
   rw [e 4 34 101 (by norm_num) rfl (by norm_num)] at a5
   rw [e 5 82 246 (by norm_num) rfl (by norm_num)] at a6
   rw [pow_zero, mul_one, Int.floor_ofNat, a_zero] at a1
+  norm_num only [Nat.reduceAdd] at a1 a2 a3 a4 a5 a6
   omega
 
 theorem inv_lem {f N D : ℤ⟦X⟧} (h : constantCoeff D = 1) (h2 : f * D = N) :
